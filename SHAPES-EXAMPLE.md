@@ -1,6 +1,6 @@
 # SHAPES EXAMPLE
 
-This quickstart is written specifically for iOS and Android apps using .NET MAUI for making the API calls that you wish to protect with Approov. This quickstart provides a step-by-step example of integrating Approov into an app using a simple `Shapes` example that shows a geometric shape based on a request to an API backend that can be protected with Approov. Please note that this example uses NET9 but the `ApproovService` package as of version `3.5.11` supports also NET9.
+This quickstart is written specifically for iOS and Android apps using .NET MAUI for making the API calls that you wish to protect with Approov. This quickstart provides a step-by-step example of integrating Approov into an app using a simple `Shapes` example that shows a geometric shape based on a request to an API backend that can be protected with Approov. Please note that this example uses NET9.
 
 ## WHAT YOU WILL NEED
 * Access to a trial or paid Approov account
@@ -9,7 +9,7 @@ This quickstart is written specifically for iOS and Android apps using .NET MAUI
 * Mac OS machine with a recent version of Xcode and Mac OS to be accessed from Visual Studio using the `Pair To Mac` function if building iOS ShapesApp
 * The contents of the folder containing this README
 * An Apple mobile device with iOS 15 or higher or an Android 5.0+ device. Alternatively, iOS simulator or Android emulator would suffice
-* Nuget package supporting the native Approov SDK: `ApproovService` version `3.5.11`
+* NuGet package: `Approov.Service.Maui` version `3.5.11`
 
 ## RUNNING THE SHAPES APP WITHOUT APPROOV
 
