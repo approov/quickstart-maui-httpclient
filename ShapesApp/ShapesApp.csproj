@@ -68,7 +68,7 @@
 	<ItemGroup>
 		<!-- Production: when Approov.Service.Maui is published to NuGet.org, replace the ProjectReference below with:
 		     <PackageReference Include="Approov.Service.Maui" Version="3.5.11" /> -->
-		<ProjectReference Include="..\..\approov-service-maui\ApproovService.MAUI\ApproovService.MAUI.csproj" />
+		<ProjectReference Include="..\..\approov-service-net-httpclient\ApproovService.MAUI\ApproovService.MAUI.csproj" />
 	</ItemGroup>
 
 	<ItemGroup>
