@@ -68,10 +68,7 @@ public partial class MainPage : ContentPage
         //    new ApproovDefaultMessageSigning().SetDefaultFactory(
         //        ApproovDefaultMessageSigning.GenerateDefaultSignatureParametersFactory()));
 
-        // Tip (STAGE 2+): to attest on a device/emulator that is not registered via an
-        // app signing certificate, obtain a dev key with `approov devkey -create` and add:
-        //ApproovService.SetDevKey("<your-dev-key>");
-        // Verbose Approov logging while testing:
+        // Tip (STAGE 2+): enable verbose Approov logging while testing:
         //ApproovService.SetLoggingLevel(ApproovLogLevel.Debug);
 
         // The Shapes API key travels on every request (checked by v1 and v5).

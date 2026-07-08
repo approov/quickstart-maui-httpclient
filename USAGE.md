@@ -90,6 +90,24 @@ else
 }
 ```
 
+## Testing on an Unregistered Device
+
+During development you may need valid Approov tokens on a device or emulator whose app build is not registered via an app signing certificate (for example an emulator, or a debug build). Create a development key with the Approov CLI:
+
+```
+approov devkey -create my-dev-key
+```
+
+Then supply it after `Initialize` (and before making requests). The device will then attest successfully for that key:
+
+```csharp
+ApproovService.Initialize("<enter-your-config-string-here>");
+ApproovService.SetDevKey("<your-dev-key>");
+var client = new ApproovHttpClient();
+```
+
+Development keys are for testing only — never ship one in a release build. See [API-PROTECTION.md](API-PROTECTION.md) for more on registration and device attestation.
+
 ## Substitution Headers for API Keys
 
 Register a header for secret substitution after initialization. The header value in each request will be replaced at runtime with the Approov-managed secret:
