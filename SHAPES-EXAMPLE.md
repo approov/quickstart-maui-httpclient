@@ -182,22 +182,70 @@ If you still don't get a valid shape then there are some things you can try. Rem
 * Use `approov metrics` to see [Live Metrics](https://approov.io/docs/latest/approov-usage-documentation/#metrics-graphs) of the cause of failure.
 * You can use a debugger or emulator/simulator and get valid Approov tokens on a specific device by ensuring you are [forcing a device ID to pass](https://approov.io/docs/latest/approov-usage-documentation/#forcing-a-device-id-to-pass). As a shortcut, you can use the `latest` as discussed so that the `device ID` doesn't need to be extracted from the logs or an Approov token.
 * Also, you can use a debugger or Android emulator and get valid Approov tokens on any device if you [mark the signing certificate as being for development](https://approov.io/docs/latest/approov-usage-documentation/#development-app-signing-certificates).
-## SHAPES APP WITH SECRETS PROTECTION
+## SHAPES APP WITH MESSAGE SIGNING (v5)
 
-This section provides an illustration of an alternative option for Approov protection if you are not able to modify the backend to add an Approov Token check. 
+Message signing adds a second, independent proof to each request: on top of the Approov token, the app attaches an [RFC 9421](https://www.rfc-editor.org/rfc/rfc9421) HTTP message signature (`Signature` / `Signature-Input` headers) that the backend verifies. The `v5/shapes` endpoint requires the API key **and** a valid Approov token **and** a valid message signature.
 
-Firstly, revert any previous change to `shapesURL` to using `https://shapes.approov.io/v1/shapes/` that simply checks for an API key. The `shapes_api_key` should also be changed to `shapes_api_key_placeholder`, removing the actual API key out of the code:
+This builds directly on the STAGE 2 (v3) changes you already made in `MainPage.xaml.cs`. Apply the STAGE 3 edits:
+
+1. Change the endpoint version:
 
 ```C#
-/* The Shapes URL */
-static string endpointVersion = "v1";
-string shapes_api_key = "shapes_api_key_placeholder";
-....
-ApproovService.AddSubstitutionHeader("Api-Key", null);
-httpClient.DefaultRequestHeaders.Add("Api-Key", shapes_api_key);
+const string ENDPOINT_VERSION = "v5";
 ```
 
-You must inform Approov that it should map `shapes_api_key_placeholder` to `yXClypapWNHIifHUWmBIyPFAm` (the actual API key) in requests as follows:
+2. Uncomment the message-signing namespace at the top of the file:
+
+```C#
+using Approov.Util.Sig;
+```
+
+3. Register the default message signer in the constructor (right after creating the `ApproovHttpClient`):
+
+```C#
+ApproovService.SetServiceMutator(
+    new ApproovDefaultMessageSigning().SetDefaultFactory(
+        ApproovDefaultMessageSigning.GenerateDefaultSignatureParametersFactory()));
+```
+
+The default configuration uses **installation message signing** (`ecdsa-p256-sha256`) and signs over `@method`, `@target-uri` and the `Approov-Token` header, with `created` and a short `expires` lifetime. See [USAGE](https://github.com/approov/approov-service-net-httpclient/blob/main/USAGE.md#http-message-signing) to customize the covered components or switch to account signing.
+
+### Enable message signing for your account
+
+Message signing must be enabled for the account so the backend can verify the signature:
+
+```
+approov message-signing -h
+```
+
+Use the reported options to enable installation message signing for `shapes.approov.io`, then rebuild and run.
+
+Press the `Shape` button. A shape with an `OK` status means the API key, the Approov token **and** the message signature were all accepted by `v5/shapes`.
+
+## SHAPES APP WITH SECRETS PROTECTION
+
+This section illustrates an alternative option for Approov protection when you are **not able to modify the backend** to add an Approov token check. Instead of verifying a token server-side, Approov protects the API key itself: the key is removed from the app and delivered at runtime only to app instances that pass attestation. This substantially improves your protection and prevents the key being abused if it is extracted from the app.
+
+The steps below are a worked example for the Shapes app. See [SECRETS PROTECTION](SECRETS-PROTECTION.md) for the full set of options (query-parameter substitution, fetching secrets explicitly, handling rejections and more).
+
+This continues from the Approov integration you added in [MODIFY THE APP TO USE APPROOV](#modify-the-app-to-use-approov). Keep `ApproovService.Initialize(...)` and `new ApproovHttpClient()` in place — secret substitution only works over the Approov networking stack. The `shapes.approov.io` domain you already added with `approov api -add` is reused here.
+
+**1. Point back at the API-key-only endpoint.** The `v1/shapes` endpoint checks only the API key (no Approov token), so set the endpoint version back to `v1` in `MainPage.xaml.cs`:
+
+```C#
+const string ENDPOINT_VERSION = "v1";
+```
+
+**2. Remove the real API key from the app.** Replace the hard-coded key with a placeholder value, so the shipped app no longer contains the secret:
+
+```C#
+// before
+const string SHAPES_API_KEY = "yXClypapWNHIifHUWmBIyPFAm";
+// after
+const string SHAPES_API_KEY = "shapes_api_key_placeholder";
+```
+
+**3. Register the real secret with Approov.** Tell Approov to map the placeholder to the real API key. Approov will deliver the real value only to apps that pass attestation:
 
 ```
 approov secstrings -addKey shapes_api_key_placeholder -predefinedValue yXClypapWNHIifHUWmBIyPFAm
@@ -205,10 +253,18 @@ approov secstrings -addKey shapes_api_key_placeholder -predefinedValue yXClypapW
 
 > Note that this command requires an [admin role](https://approov.io/docs/latest/approov-usage-documentation/#account-access-roles).
 
-Build and run and press the `Get Shape` button. You should now see this (or another shape):
+**4. Enable header substitution in the app.** Tell the `ApproovService` that the `Api-Key` header is subject to substitution. Add this single line in the constructor, immediately after `httpClient = new ApproovHttpClient();`:
+
+```C#
+ApproovService.AddSubstitutionHeader("Api-Key", null);
+```
+
+At runtime the interceptor rewrites the outgoing `Api-Key` header, swapping `shapes_api_key_placeholder` for the real key — but only when the app passes attestation.
+
+**5. Build, run and press the `Get Shape` button.** You should now see this (or another shape):
 
 <p>
     <img src="readme-images/shapes-good.png" width="256" title="Shapes Good">
 </p>
 
-This means that the app is able to access the API key, even though it is no longer embedded in the app configuration, and provide it to the shapes request.
+This means the app obtained the real API key at runtime and used it to call the Shapes endpoint, even though the key is no longer embedded anywhere in the app.
