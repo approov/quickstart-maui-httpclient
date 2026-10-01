@@ -55,18 +55,26 @@ public partial class MainPage : ContentPage
         // ── STAGE 2 · v3 — Approov API protection ────────────────────────────
         //   1. set ENDPOINT_VERSION = "v3"
         //   2. comment out the STAGE 1 `new HttpClient()` line above
-        //   3. uncomment `using Approov;` and the two lines below
+        //   3. uncomment `using Approov;` and switch the field type above
+        //   4. set APPROOV_CONFIG and uncomment the three lines below
         //ApproovService.Initialize(APPROOV_CONFIG);
+        //ApproovService.SetServiceMutator(ApproovServiceMutatorDefault.Shared);
         //httpClient = new ApproovHttpClient();
+
+        // The service layer signs by default. The base mutator above explicitly
+        // disables signing for this token-only stage; STAGE 3 replaces it below.
 
         // ── STAGE 3 · v5 — add HTTP message signing ──────────────────────────
         // In addition to STAGE 2:
         //   1. set ENDPOINT_VERSION = "v5"
         //   2. uncomment `using Approov.Util.Sig;`
-        //   3. uncomment the registration below (install signing is the default)
+        //   3. uncomment the registration below to enable installation signing
         //ApproovService.SetServiceMutator(
         //    new ApproovDefaultMessageSigning().SetDefaultFactory(
         //        ApproovDefaultMessageSigning.GenerateDefaultSignatureParametersFactory()));
+
+        // Negative control: keep v5 and the STAGE 2 base mutator, but comment out
+        // all three STAGE 3 registration lines above. The request must be rejected.
 
         // Tip (STAGE 2+): enable verbose Approov logging while testing:
         //ApproovService.SetLoggingLevel(ApproovLogLevel.Debug);
@@ -84,8 +92,10 @@ public partial class MainPage : ContentPage
             if (response.IsSuccessStatusCode)
             {
                 var values = await ReadJson(response);
-                if (values != null && values.TryGetValue("text", out var text))
+                if (values != null && values.TryGetValue("text", out var text) && !string.IsNullOrWhiteSpace(text))
                     UpdateUI("hello.png", text);
+                else
+                    UpdateUI("confused.png", "Error getting Hello: unexpected response");
             }
             else
             {
@@ -108,8 +118,10 @@ public partial class MainPage : ContentPage
             if (response.IsSuccessStatusCode)
             {
                 var values = await ReadJson(response);
-                if (values != null && values.TryGetValue("shape", out var shape))
-                    UpdateUI(shape.ToLower() + ".png", response.StatusCode.ToString());
+                if (values != null && values.TryGetValue("shape", out var shape) && !string.IsNullOrWhiteSpace(shape))
+                    UpdateUI(shape.ToLowerInvariant() + ".png", response.StatusCode.ToString());
+                else
+                    UpdateUI("confused.png", "Error getting Shape: unexpected response");
             }
             else
             {
