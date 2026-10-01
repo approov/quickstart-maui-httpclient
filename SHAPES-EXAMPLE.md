@@ -1,6 +1,6 @@
 # SHAPES EXAMPLE
 
-This quickstart is written specifically for iOS and Android apps using .NET MAUI for making the API calls that you wish to protect with Approov. This quickstart provides a step-by-step example of integrating Approov into an app using a simple `Shapes` example that shows a geometric shape based on a request to an API backend that can be protected with Approov. Please note that this example uses NET8 but the `ApproovService` package as of version `3.2.0` supports also NET7.
+This quickstart is written specifically for iOS and Android apps using .NET MAUI for making the API calls that you wish to protect with Approov. This quickstart provides a step-by-step example of integrating Approov into an app using a simple `Shapes` example that shows a geometric shape based on a request to an API backend that can be protected with Approov. Please note that this example uses NET9.
 
 ## WHAT YOU WILL NEED
 * Access to a trial or paid Approov account
@@ -8,8 +8,32 @@ This quickstart is written specifically for iOS and Android apps using .NET MAUI
 * [Visual Studio](https://visualstudio.microsoft.com/vs) for Windows (2022 version 17.8.3 used in this guide)
 * Mac OS machine with a recent version of Xcode and Mac OS to be accessed from Visual Studio using the `Pair To Mac` function if building iOS ShapesApp
 * The contents of the folder containing this README
-* An Apple mobile device with iOS 11 or higher or an Android 5.0+ device. Alternatively, iOS simulator or Android emulator would suffice
-* Nuget package supporting the native Approov SDK: `ApproovService` version `3.2.0`
+* An Apple mobile device with iOS 15 or higher or an Android 6.0+ device. Alternatively, iOS simulator or Android emulator would suffice
+* The [approov-service-net-httpclient](https://github.com/approov/approov-service-net-httpclient) repository, cloned alongside this one (see [ADD THE APPROOV SERVICE LAYER](#add-the-approov-service-layer))
+
+## ADD THE APPROOV SERVICE LAYER
+
+Complete this setup before the first build, including Stage 1: the project references the service layer even while its runtime integration is commented out.
+
+The Approov integration is provided by the [approov-service-net-httpclient](https://github.com/approov/approov-service-net-httpclient) repository. Clone it as a sibling of this quickstart repository and check out the tag that this guide uses (`3.5.5`):
+
+```
+git clone https://github.com/approov/approov-service-net-httpclient.git
+cd approov-service-net-httpclient
+git checkout 3.5.5
+```
+
+The `ShapesApp` project already contains the required `ProjectReference`, which expects the service layer repository to be located alongside this one:
+
+```xml
+<ProjectReference Include="..\..\approov-service-net-httpclient\ApproovService.MAUI\ApproovService.MAUI.csproj" />
+```
+
+This service layer is an open source wrapper that lets you use Approov with `HttpClient`. The native Approov SDKs are **not bundled**. Complete the [native SDK download steps](README.md#obtain-the-native-sdks-before-building) for the platforms you intend to build, using SDK `3.5.3` and the exact paths shown there.
+
+Your project structure should now look like this:
+
+![Final Project View](readme-images/final-project-view.png)
 
 ## RUNNING THE SHAPES APP WITHOUT APPROOV
 
@@ -37,14 +61,6 @@ This checks the connectivity by connecting to the endpoint `https://shapes.appro
 
 This contacts `https://shapes.approov.io/v1/shapes` to get the name of a random shape. It gets the http status code 200  because this endpoint is protected with a secret key which we hard coded in the source code, and therefore can be easily extracted from the app. Next, you will add Approov into the app so that it can generate valid Approov tokens and get shapes using an approov token.
 
-## ADD THE APPROOV SDK
-
-The Approov SDK is available as a NuGet package in the default `nuget.org` repository and is conveniently named `ApproovService`. Select `Project` and `Manage NuGet Packages...` then select `Browse` and search for the `ApproovService` package. Additionally, you might need to remove any reference to `System.Net.Http` package from the `using` directive, since a custom subclass, `ApproovHttpClient` implements its functionality and is part of the `ApproovService` package.
-
-Your project structure should now look like this:
-
-![Final Project View](readme-images/final-project-view.png)
-
 ## ENSURE THE SHAPES API IS PROTECTED
 
 In order for Approov tokens to be generated for `https://shapes.approov.io/v3/shapes` it is necessary to inform Approov about it: 
@@ -57,51 +73,50 @@ Tokens for this domain will be automatically signed with the specific secret for
 
 ## MODIFY THE APP TO USE APPROOV
 
-To use Approov all you have to do is comment out the code using `HttpClient` and uncomment the line following that code, which enables the custom `ApproovHttpClient` code. Find the following lines in `MainPage.xaml.cs` source file:
+> **This is Stage 2 (endpoint `v3`).** The app will now send a verified Approov token alongside the API key.
+
+Every change here is in `MainPage.xaml.cs`, guided by the `STAGE` comments already in the file. Make the following five edits.
+
+**1. Switch the endpoint to `v3`** — the endpoint that checks the Approov token (as well as the API key):
 
 ```C#
-/* COMMENT this line if using Approov */
-private static HttpClient httpClient;
-/* UNCOMMENT this line if using Approov */
-//private static ApproovHttpClient httpClient;
-public GetShapePlatform()
-{
-    /* Comment out the line to use Approov SDK */
-    httpClient = new HttpClient();
-    /* Uncomment the lines bellow to use Approov SDK */
-    //ApproovService.Initialize("<enter-your-config-string-here>");
-    //httpClient = ApproovService.CreateHttpClient();
+const string ENDPOINT_VERSION = "v3";
 ```
-Change the commented out lines so the code becomes:
+
+**2. Add your Approov configuration string.** The SDK needs this to identify your account. It was included in your Approov onboarding email (something like `#123456#K/XPlLtfcwnWkzv99Wj5VmAxo4CrU267J1KlQyoz8Qo=`). Replace the placeholder:
+
 ```C#
-/* COMMENT this line if using Approov */
+const string APPROOV_CONFIG = "<enter-your-config-string-here>";
+```
+
+**3. Enable the Approov service layer** by uncommenting the `using Approov;` directive near the top of the file:
+
+```C#
+using Approov;
+```
+
+**4. Use `ApproovHttpClient` instead of `HttpClient`.** Comment out the Stage 1 field declaration and uncomment the Stage 2 one:
+
+```C#
 //private static HttpClient httpClient;
-/* UNCOMMENT this line if using Approov */
 private static ApproovHttpClient httpClient;
-public GetShapePlatform()
-{
-    /* Comment out the line to use Approov SDK */
-    //httpClient = new HttpClient();
-    /* Uncomment the lines bellow to use Approov SDK */
-    ApproovService.Initialize("<enter-your-config-string-here>");
-    httpClient = ApproovService.CreateHttpClient();
 ```
 
-The Approov SDK needs a configuration string to identify the account associated with the app. It will have been provided in the Approov onboarding email (it will be something like `#123456#K/XPlLtfcwnWkzv99Wj5VmAxo4CrU267J1KlQyoz8Qo=`). Copy this string replacing the text `<enter-your-config-string-here>`.
-
-You will also need to uncomment the `using Approov;` directive to the top of the `MainPage.xaml.cs` source file.
-The `ApproovHttpClient` class adds the `Approov-Token` header and also applies pinning for the connections to ensure that no Man-in-the-Middle can eavesdrop on any communication being made. 
-
-Finally, please, change the url to point to the Approov protected endpoint:
+**5. Initialize Approov, disable signing for this stage and create the client.** In the constructor, comment out the Stage 1 line and uncomment the three Stage 2 lines:
 
 ```C#
-static string endpointVersion = "v1";
-```
-to point to `v3`:
+// STAGE 1 — comment this out
+//httpClient = new HttpClient();
 
-```C#
-static string endpointVersion = "v3";
+// STAGE 2 — uncomment these
+ApproovService.Initialize(APPROOV_CONFIG);
+ApproovService.SetServiceMutator(ApproovServiceMutatorDefault.Shared);
+httpClient = new ApproovHttpClient();
 ```
+
+Service layer `3.5.5` attempts message signing by default. `ApproovServiceMutatorDefault.Shared` explicitly selects the base mutator without signing, so Stage 2 demonstrates token-only protection. Keep this line in place when you move to Stage 3; the signer registration replaces it. Reapply custom configuration after initialization, which resets the service mutator.
+
+`ApproovHttpClient` is a drop-in replacement for `HttpClient`. It automatically adds the `Approov-Token` header and applies TLS certificate pinning to protected requests.
 
 ### ADD YOUR SIGNING CERTIFICATE TO APPROOV
 You should add the signing certificate used to sign apps so that Approov can recognize your app as being official.
@@ -170,22 +185,84 @@ If you still don't get a valid shape then there are some things you can try. Rem
 * Use `approov metrics` to see [Live Metrics](https://approov.io/docs/latest/approov-usage-documentation/#metrics-graphs) of the cause of failure.
 * You can use a debugger or emulator/simulator and get valid Approov tokens on a specific device by ensuring you are [forcing a device ID to pass](https://approov.io/docs/latest/approov-usage-documentation/#forcing-a-device-id-to-pass). As a shortcut, you can use the `latest` as discussed so that the `device ID` doesn't need to be extracted from the logs or an Approov token.
 * Also, you can use a debugger or Android emulator and get valid Approov tokens on any device if you [mark the signing certificate as being for development](https://approov.io/docs/latest/approov-usage-documentation/#development-app-signing-certificates).
-## SHAPES APP WITH SECRETS PROTECTION
+## SHAPES APP WITH MESSAGE SIGNING (v5)
 
-This section provides an illustration of an alternative option for Approov protection if you are not able to modify the backend to add an Approov Token check. 
+> **This is Stage 3 (endpoint `v5`).** It builds directly on the Stage 2 changes you made.
 
-Firstly, revert any previous change to `shapesURL` to using `https://shapes.approov.io/v1/shapes/` that simply checks for an API key. The `shapes_api_key` should also be changed to `shapes_api_key_placeholder`, removing the actual API key out of the code:
+Message signing adds a second, independent proof to each request: on top of the Approov token, the app attaches an [RFC 9421](https://www.rfc-editor.org/rfc/rfc9421) HTTP message signature (`Signature` / `Signature-Input` headers) that the backend verifies. The `v5/shapes` endpoint requires the API key **and** a valid Approov token **and** a valid message signature.
+
+Apply the following edits in `MainPage.xaml.cs`:
+
+**1. Change the endpoint version:**
 
 ```C#
-/* The Shapes URL */
-static string endpointVersion = "v1";
-string shapes_api_key = "shapes_api_key_placeholder";
-....
-ApproovService.AddSubstitutionHeader("Api-Key", null);
-ApproovService.DefaultRequestHeaders.Add("Api-Key", shapes_api_key);
+const string ENDPOINT_VERSION = "v5";
 ```
 
-You must inform Approov that it should map `shapes_api_key_placeholder` to `yXClypapWNHIifHUWmBIyPFAm` (the actual API key) in requests as follows:
+**2. Uncomment the message-signing namespace** at the top of the file:
+
+```C#
+using Approov.Util.Sig;
+```
+
+**3. Register the message signer** in the constructor, right after creating the `ApproovHttpClient`. Uncomment all three lines in the Stage 3 registration block. This replaces the base mutator selected in Stage 2:
+
+```C#
+ApproovService.SetServiceMutator(
+    new ApproovDefaultMessageSigning().SetDefaultFactory(
+        ApproovDefaultMessageSigning.GenerateDefaultSignatureParametersFactory()));
+```
+
+The factory uses **installation message signing** (`ecdsa-p256-sha256`) over `@method`, `@target-uri`, the Approov token and trace-ID headers, plus optional `Authorization`, `Content-Length` and `Content-Type` headers when present. It includes `created` and a 15-second `expires` lifetime. See [USAGE](https://github.com/approov/approov-service-net-httpclient/blob/3.5.5/USAGE.md#http-message-signing) for body-digest behavior, custom covered components and account signing.
+
+**4. Enable installation public-key inclusion for your Approov account** so the backend can verify the signature:
+
+```
+approov policy -setInstallPubKey on
+```
+
+This account-wide policy change requires an `admin` role and CLI confirmation. It includes the installation public key in the token's `ipk` claim; it is not a per-domain switch. See [installation-signing setup](https://approov.io/docs/latest/approov-usage-documentation/#enabling-installation-message-signing) for details. Check the setting with `approov policy -getInstallPubKey`, then rebuild and run.
+
+**iOS simulator.** The `ShapesApp` project includes `Platforms/iOS/Entitlements.plist`, which gives the app a keychain access group (`$(AppIdentifierPrefix)$(CFBundleIdentifier)`). The Approov SDK stores its installation key in the keychain. Without this entitlement, the simulator rejects the key (`errSecMissingEntitlement`, `-34018`). The request then goes out without a signature, and the service layer logs `message signing failed; proceeding unsigned`. If you add installation message signing to your own app, add the same entitlement and set `CodesignEntitlements` for iOS, as `ShapesApp.csproj` does.
+
+Press the `Get Shape` button. A shape with an `OK` status means the API key, the Approov token **and** the message signature were all accepted by `v5/shapes`.
+
+### Verify that an unsigned request is rejected
+
+Keep `ENDPOINT_VERSION = "v5"`, the API key, your Approov configuration and the account policy unchanged. Comment out all three lines of the Stage 3 signer registration. Keep the Stage 2 line below active, after `Initialize`:
+
+```C#
+ApproovService.SetServiceMutator(ApproovServiceMutatorDefault.Shared);
+```
+
+Rebuild, restart the app and press `Get Shape`. The request still carries an Approov token, but has no message signature, so `v5/shapes` must reject it. An HTTP `200` means the negative control has not demonstrated signature enforcement.
+
+Uncomment the Stage 3 registration again, rebuild and restart. Confirm that the signed request succeeds. Removing a custom signer without selecting the base mutator, or passing `null` to `SetServiceMutator`, restores default signing and does not create an unsigned control.
+
+## SHAPES APP WITH SECRETS PROTECTION
+
+This section illustrates an alternative option for Approov protection when you are **not able to modify the backend** to add an Approov token check. Instead of verifying a token server-side, Approov protects the API key itself: the key is removed from the app and delivered at runtime only to app instances that pass attestation. This substantially improves your protection and prevents the key being abused if it is extracted from the app.
+
+The steps below are a worked example for the Shapes app. See [SECRETS PROTECTION](SECRETS-PROTECTION.md) for the full set of options (query-parameter substitution, fetching secrets explicitly, handling rejections and more).
+
+This continues from the Approov integration you added in [MODIFY THE APP TO USE APPROOV](#modify-the-app-to-use-approov). Keep `ApproovService.Initialize(...)` and `new ApproovHttpClient()` in place — secret substitution only works over the Approov networking stack. The `shapes.approov.io` domain you already added with `approov api -add` is reused here.
+
+**1. Point back at the API-key-only endpoint.** The `v1/shapes` endpoint checks only the API key (no Approov token), so set the endpoint version back to `v1` in `MainPage.xaml.cs`:
+
+```C#
+const string ENDPOINT_VERSION = "v1";
+```
+
+**2. Remove the real API key from the app.** Replace the hard-coded key with a placeholder value, so the shipped app no longer contains the secret:
+
+```C#
+// before
+const string SHAPES_API_KEY = "yXClypapWNHIifHUWmBIyPFAm";
+// after
+const string SHAPES_API_KEY = "shapes_api_key_placeholder";
+```
+
+**3. Register the real secret with Approov.** Tell Approov to map the placeholder to the real API key. Approov will deliver the real value only to apps that pass attestation:
 
 ```
 approov secstrings -addKey shapes_api_key_placeholder -predefinedValue yXClypapWNHIifHUWmBIyPFAm
@@ -193,10 +270,18 @@ approov secstrings -addKey shapes_api_key_placeholder -predefinedValue yXClypapW
 
 > Note that this command requires an [admin role](https://approov.io/docs/latest/approov-usage-documentation/#account-access-roles).
 
-Build and run and press the `Get Shape` button. You should now see this (or another shape):
+**4. Enable header substitution in the app.** Tell the `ApproovService` that the `Api-Key` header is subject to substitution. Add this single line in the constructor, immediately after `httpClient = new ApproovHttpClient();`:
+
+```C#
+ApproovService.AddSubstitutionHeader("Api-Key", null);
+```
+
+At runtime the interceptor rewrites the outgoing `Api-Key` header, swapping `shapes_api_key_placeholder` for the real key — but only when the app passes attestation.
+
+**5. Build, run and press the `Get Shape` button.** You should now see this (or another shape):
 
 <p>
     <img src="readme-images/shapes-good.png" width="256" title="Shapes Good">
 </p>
 
-This means that the app is able to access the API key, even though it is no longer embedded in the app configuration, and provide it to the shapes request.
+This means the app obtained the real API key at runtime and used it to call the Shapes endpoint, even though the key is no longer embedded anywhere in the app.
