@@ -11,7 +11,7 @@
 		<ImplicitUsings>enable</ImplicitUsings>
 
 		<!-- Display name -->
-		<ApplicationTitle>ShapesApp</ApplicationTitle>
+		<ApplicationTitle>Shapes</ApplicationTitle>
 
 		<!-- App Identifier -->
 		<ApplicationId>com.companyname.shapesapp</ApplicationId>
@@ -45,11 +45,9 @@
   </PropertyGroup>
   
 	<ItemGroup>
-		<!-- App Icon -->
-		<MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appiconfg.svg" Color="#512BD4" />
-
-		<!-- Splash Screen -->
-		<MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#512BD4" BaseSize="128,128" />
+		<!-- App Icon: the Shapes icon from the design. The launch screens are plain canvas colour:
+		     Platforms/iOS/LaunchScreen.storyboard and maui_splash_color in Platforms/Android/Resources. -->
+		<MauiIcon Include="Resources/AppIcon/appicon.svg" ForegroundFile="Resources/AppIcon/appiconfg.png" Color="#16161A" />
 
 		<!-- Raw Assets (also remove the "Resources\Raw" prefix) -->
 		<MauiAsset Include="Resources\Raw\**" LogicalName="%(RecursiveDir)%(Filename)%(Extension)" />
