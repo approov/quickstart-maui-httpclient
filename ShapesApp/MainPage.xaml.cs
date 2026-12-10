@@ -1,13 +1,13 @@
 ﻿using ShapesApp.Shapes;
 /* COMMENT out the line to use Approov SDK */
 using System.Net.Http;
-/* UNCOMMENT the lines bellow to use Approov SDK */
+/* UNCOMMENT the line below to use Approov SDK */
 //using Approov;
 namespace ShapesApp;
 
 public partial class MainPage : ContentPage
 {
-    /* The endpoint version being used: v1 unprotected and v3 for Approov API protection */
+    /* The endpoint version being used: v1 unprotected, v3 for Approov API protection and v5 for Approov API protection with message signing */
     static string endpointVersion = "v1";
     /* The Shapes URL */
     string shapesURL = "https://shapes.approov.io/" + endpointVersion + "/shapes/";
@@ -27,9 +27,11 @@ public partial class MainPage : ContentPage
         InitializeComponent();
         /* COMMENT out the line to use Approov SDK */
         httpClient = new HttpClient();
-        /* UNCOMMENT the lines bellow to use Approov SDK */
+        /* UNCOMMENT the lines below to use Approov SDK */
         //ApproovService.Initialize("<enter-your-config-string-here>");
-        //httpClient = ApproovService.CreateHttpClient();
+        //httpClient = new ApproovHttpClient();
+        // The service layer signs each request by default (checked by v5). UNCOMMENT to turn message signing off
+        //ApproovService.SetServiceMutator(ApproovServiceMutatorDefault.Shared);
         // Add substitution header: Uncomment if using SECRETS-PROTECTION
         //ApproovService.AddSubstitutionHeader("Api-Key", null);
         httpClient.DefaultRequestHeaders.Add("Api-Key", shapes_api_key);

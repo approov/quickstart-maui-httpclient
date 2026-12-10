@@ -22,7 +22,7 @@
 		<ApplicationVersion>1</ApplicationVersion>
 
     <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">15.0</SupportedOSPlatformVersion>
-    <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">21.0</SupportedOSPlatformVersion>
+    <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">23.0</SupportedOSPlatformVersion>
 	</PropertyGroup>
 
 
@@ -30,19 +30,16 @@
     <MtouchLink>SdkOnly</MtouchLink>
     <MtouchUseLlvm>True</MtouchUseLlvm>
   </PropertyGroup>
-  <!--   THE APPROOV SDK NATIVE BINDINGS PROJECTS ARE NOT INCLUDED IN THIS EXAMPLE PROJECT.
+  <PropertyGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">
+    <!-- Keychain access for the Approov installation key, needed for message signing (v5) on the simulator -->
+    <CodesignEntitlements>Platforms/iOS/Entitlements.plist</CodesignEntitlements>
+  </PropertyGroup>
+  <!-- UNCOMMENT to use the Approov service layer, approov-service-net-httpclient 3.5.5, cloned next to
+       this repository with the Approov SDK in its libs folders. See SHAPES-EXAMPLE.md.
   <ItemGroup>
-    <ProjectReference Include ="..\..\Android.MAUI\Android.MAUI\Android.MAUI.csproj" Condition="'$(TargetFramework)' == 'net9.0-android'" />
-    <ProjectReference Include ="..\..\iOS.MAUI\iOS.MAUI\iOS.MAUI.csproj"  Condition="'$(TargetFramework)' == 'net9.0-ios'" />
+    <ProjectReference Include="..\..\approov-service-net-httpclient\ApproovService.MAUI\ApproovService.MAUI.csproj" />
   </ItemGroup>
   -->
-  <!-- CHANGE THIS TO TRUE TO LINK WITH NATIVE IOS FRAMEWORK  -->
-  <PropertyGroup>
-    <IncludeMtouchExtraArgs>false</IncludeMtouchExtraArgs>
-  </PropertyGroup>
-  <PropertyGroup>
-    <MtouchExtraArgs Condition="'$(IncludeMtouchExtraArgs)' == 'true'">--gcc_flags "-framework Approov"</MtouchExtraArgs>
-  </PropertyGroup>
   
 	<ItemGroup>
 		<!-- App Icon: the Shapes icon from the design. The launch screens are plain canvas colour:
