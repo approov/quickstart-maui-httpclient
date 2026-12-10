@@ -12,7 +12,9 @@ public partial class MainPage : ContentPage
     /* The Shapes URL */
     string shapesURL = "https://shapes.approov.io/" + endpointVersion + "/shapes/";
     /* The Hello URL */
-    string helloURL = "https://shapes.approov.io/" + endpointVersion + "/hello/";
+    string helloURL = "https://shapes.approov.io/hello";
+    /* Sent on every request so the Shapes API can count each quickstart */
+    const string quickstartID = "quickstart-maui-httpclient";
     /* The secret key: REPLACE with shapes_api_key_placeholder if using SECRETS-PROTECTION */
     string shapes_api_key = "yXClypapWNHIifHUWmBIyPFAm";
     /* COMMENT this line if using Approov */
@@ -31,6 +33,7 @@ public partial class MainPage : ContentPage
         // Add substitution header: Uncomment if using SECRETS-PROTECTION
         //ApproovService.AddSubstitutionHeader("Api-Key", null);
         httpClient.DefaultRequestHeaders.Add("Api-Key", shapes_api_key);
+        httpClient.DefaultRequestHeaders.Add("X-Approov-Quickstart", quickstartID);
 
     }
 
@@ -43,15 +46,12 @@ public partial class MainPage : ContentPage
             response = await httpClient.GetAsync(helloURL).ConfigureAwait(false);
             if (response.IsSuccessStatusCode)
             {
-                var cont = await response.Content.ReadAsStringAsync();
-                var values = JsonConvert.DeserializeObject<Dictionary<string, string>>(cont);
-                if (values.ContainsKey("text"))
-                {
-                    // Set status image
-                    Application.Current.MainPage.Dispatcher.Dispatch(() => logoImage.Source = "hello.png");
-                    // Set status label
-                    Application.Current.MainPage.Dispatcher.Dispatch(() => textMessage.Text = values["text"]);
-                }
+                // /hello answers plain text
+                var text = await response.Content.ReadAsStringAsync();
+                // Set status image
+                Application.Current.MainPage.Dispatcher.Dispatch(() => logoImage.Source = "hello.png");
+                // Set status label
+                Application.Current.MainPage.Dispatcher.Dispatch(() => textMessage.Text = text.Trim());
             }
             else
             {
