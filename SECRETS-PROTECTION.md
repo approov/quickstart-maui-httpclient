@@ -36,9 +36,9 @@ If the secret value needs to be provided on the header `your-header` then it is 
 ApproovService.AddSubstitutionHeader("your-header", null);
 ```
 
-With this in place the Approov interceptor should replace the `your-secret-name` with the `your-secret-value` as required when the app passes attestation. Since the mapping lookup is performed on the secret name you have the flexibility of providing different secrets on different API calls, even if they are passed with the same header name.
+With this in place the service layer should replace the `your-secret-name` with the `your-secret-value` as required when the app passes attestation. Since the mapping lookup is performed on the secret name you have the flexibility of providing different secrets on different API calls, even if they are passed with the same header name.
 
-You can see a [worked example](https://github.com/approov/quickstart-maui-httpclient/blob/master/SHAPES-EXAMPLE.md#shapes-app-with-secrets-protection) for the Shapes app.
+You can see a [worked example](SHAPES-EXAMPLE.md#shapes-app-with-secrets-protection) for the Shapes app.
 
 If the secret value is provided as a parameter in a URL query string with the name `your-param` then it is necessary to notify the `ApproovService` that the query parameter is subject to substitution. You do this by making the call once, after initialization:
 
@@ -46,7 +46,7 @@ If the secret value is provided as a parameter in a URL query string with the na
 ApproovService.AddSubstitutionQueryParam("your-param");
 ```
 
-After this the Approov interceptor should transform any instance of a URL such as `https://your.domain/endpoint?your-param=your-secret-name` into `https://your.domain/endpoint?your-param=your-secret-value`.
+After this the service layer should transform any instance of a URL such as `https://your.domain/endpoint?your-param=your-secret-name` into `https://your.domain/endpoint?your-param=your-secret-value`.
 
 ## OBTAINING THE SECRET EXPLICITLY
 In some cases it might not be possible to automatically substitute a secret in a header or query parameter. This might be because the secret is used in other ways in your application.
@@ -54,29 +54,26 @@ In some cases it might not be possible to automatically substitute a secret in a
 In this case it is possible to make an explicit call at runtime to obtain the secret value, for apps passing attestation. Here is an example for using the required method in `ApproovService`:
 
 ```C#
-import io.approov.service.okhttp.ApproovException;
-import io.approov.service.okhttp.ApproovNetworkException;
-import io.approov.service.okhttp.ApproovRejectionException;
+using Approov;
 
 ...
 
-
-String secret;
+string secret = null;
 try {
-    secret = ApproovService.FetchSecureString("your-secret-name", null);
+    secret = ApproovService.FetchSecureString("your-secret-name").SecureString;
 }
-catch(ApproovRejectionException e) {
+catch(RejectionException e) {
     // failure due to the attestation being rejected, e.ARC and e.RejectionReasons may be
     // used to present information to the user (note e.RejectionReasons is only available
     // if the feature is enabled, otherwise it is always an empty string)
 }
-catch(ApproovNetworkException e) {
+catch(NetworkingErrorException e) {
     // failure due to a potentially temporary networking issue, allow for a user initiated retry
 }
 catch(ApproovException e) {
-   // a more permanent error, see e.getMessage()
+   // a more permanent error, see e.Message
 }
-// use secret as required, but never cache or store its value - note secre` will be null if
+// use secret as required, but never cache or store its value - note secret will be null if
 // the provided key is not defined
 ```
 
@@ -100,16 +97,16 @@ You will then be able to use `RejectionReasons` on an `RejectionException` to ob
 ### ADD YOUR SIGNING CERTIFICATE TO APPROOV
 You should add the signing certificate used to sign apps so that Approov can recognize your app as being official.
 
-Codesigning must also be enabled, if you need assistance please check [Microsoft's codesigning support](https://docs.microsoft.com/en-us/xamarin/ios/deploy-test/provisioning/) or [Android deploy signing](https://docs.microsoft.com/en-us/xamarin/android/deploy-test/signing/?tabs=macos). Make sure you have selected the correct project (Shapes.App.iOS), build mode (Release) and target device (Generic Device) settings.
+Codesigning must also be enabled, if you need assistance please check [Microsoft's codesigning support](https://learn.microsoft.com/en-us/dotnet/maui/ios/deployment/provision) or [Android deploy signing](https://learn.microsoft.com/en-us/dotnet/maui/android/deployment/).
 
 ### Android
-Add the local certificate used to sign apps in Android Studio. The following assumes it is in PKCS12 format:
+.NET for Android signs debug builds with its own debug keystore. On a Mac it is in `~/Library/Application Support/Xamarin/Mono for Android/debug.keystore`, and on Windows in `%LOCALAPPDATA%\Xamarin\Mono for Android\debug.keystore`. Add it to Approov (the store password is `android`):
 
 ```
-approov appsigncert -add ~/.android/debug.keystore -storePassword android -autoReg
+approov appsigncert -add ~/Library/Application\ Support/Xamarin/Mono\ for\ Android/debug.keystore -storePassword android -autoReg
 ```
 
-Note, on Windows you need to substitute \ for / in the above command and the full path specified for the user home directory instead of ~.
+For a release build, add the certificate of the keystore you sign the release with.
 
 See [Android App Signing Certificates](https://approov.io/docs/latest/approov-usage-documentation/#android-app-signing-certificates) if your keystore format is not recognized or if you have any issues adding the certificate. This also provides information about adding certificates for when releasing to the Play Store. Note also that you need to apply specific [Android Obfuscation](https://approov.io/docs/latest/approov-usage-documentation/#android-obfuscation) rules when creating an app release.
 
@@ -158,14 +155,6 @@ In addition to secret values defined in the Approov cloud, it is also possible t
 
 App instance secure strings can be set and retrived using the [secret fetching code](#obtaining-the-secret-explicitly). You can define a new value for a given secret name by passing a value in the second parameter of `FetchSecureString`, rather than `null`. An empty string may be used to delete the secure string completely.
 
-### Prefetching
-If you wish to reduce the latency associated with substituting the first secret, then make this call immediately after initializing `ApproovService`:
-
-```C#
-ApproovService.Prefetch();
-```
-
-This initiates the process of fetching the required information as a background task, so that it is available immediately when subsequently needed. Note the information will automatically expire after approximately 5 minutes.
 
 ### Prechecking
 You may wish to do an early check in your app to present a warning to the user if it is not going to be able to access secrets because it fails the attestation process. Here is an example of calling the appropriate method in `ApproovService`:

@@ -4,7 +4,7 @@ You should use this option if you wish to protect access to your APIs using an A
 These steps require access to the [Approov CLI](https://approov.io/docs/latest/approov-cli-tool-reference/), please follow the [Installation](https://approov.io/docs/latest/approov-installation/) instructions.
 
 ## ADDING API DOMAINS
-In order for Approov tokens to be added by the interceptor for particular API domains it is necessary to inform Approov about them. Execute the following command:
+In order for Approov tokens to be added by the service layer for particular API domains it is necessary to inform Approov about them. Execute the following command:
 
 ```
 approov api -add your.domain
@@ -18,16 +18,16 @@ Note that this will use [Managed Trust Roots](https://approov.io/docs/latest/app
 ## ADD YOUR SIGNING CERTIFICATE TO APPROOV
 You should add the signing certificate used to sign apps so that Approov can recognize your app as being official.
 
-Codesigning must also be enabled, if you need assistance please check [Microsoft's codesigning support](https://docs.microsoft.com/en-us/xamarin/ios/deploy-test/provisioning/) or [Android deploy signing](https://docs.microsoft.com/en-us/xamarin/android/deploy-test/signing/?tabs=macos). Make sure you have selected the correct project (Shapes.App.iOS), build mode (Release) and target device (Generic Device) settings.
+Codesigning must also be enabled, if you need assistance please check [Microsoft's codesigning support](https://learn.microsoft.com/en-us/dotnet/maui/ios/deployment/provision) or [Android deploy signing](https://learn.microsoft.com/en-us/dotnet/maui/android/deployment/).
 
 ### Android
-Add the local certificate used to sign apps in Android Studio. The following assumes it is in PKCS12 format:
+.NET for Android signs debug builds with its own debug keystore. On a Mac it is in `~/Library/Application Support/Xamarin/Mono for Android/debug.keystore`, and on Windows in `%LOCALAPPDATA%\Xamarin\Mono for Android\debug.keystore`. Add it to Approov (the store password is `android`):
 
 ```
-approov appsigncert -add ~/.android/debug.keystore -storePassword android -autoReg
+approov appsigncert -add ~/Library/Application\ Support/Xamarin/Mono\ for\ Android/debug.keystore -storePassword android -autoReg
 ```
 
-Note, on Windows you need to substitute \ for / in the above command and the full path specified for the user home directory instead of ~.
+For a release build, add the certificate of the keystore you sign the release with.
 
 See [Android App Signing Certificates](https://approov.io/docs/latest/approov-usage-documentation/#android-app-signing-certificates) if your keystore format is not recognized or if you have any issues adding the certificate. This also provides information about adding certificates for when releasing to the Play Store. Note also that you need to apply specific [Android Obfuscation](https://approov.io/docs/latest/approov-usage-documentation/#android-obfuscation) rules when creating an app release.
 
@@ -66,10 +66,25 @@ See [using a development key](https://approov.io/docs/latest/approov-usage-docum
 The default header name of `Approov-Token` can be changed as follows:
 
 ```C#
-ApproovService.SetTokenHeaderAndPrefix("Authorization", "Bearer ");
+ApproovService.SetApproovTokenHeader("Authorization", "Bearer ");
 ```
 
 The first parameter is the new header name and the second a prefix to be added to the Approov token. This is primarily for integrations where the Approov Token JWT might need to be prefixed with `Bearer` and passed in the `Authorization` header.
+
+### Message Signing
+The service layer signs each request that carries an Approov token with the installation message signing key, by default, so your backend can check that the request came from this app install and was not changed. Turn on the installation public key in the Approov token so your backend can verify the signature:
+
+```
+approov policy -setInstallPubKey on
+```
+
+To turn signing off in the app, call this after `Initialize`:
+
+```C#
+ApproovService.SetServiceMutator(ApproovServiceMutatorDefault.Shared);
+```
+
+See the [Shapes example](SHAPES-EXAMPLE.md#shapes-app-with-installation-message-signing) and the service layer's [usage guide](https://github.com/approov/approov-service-net-httpclient/blob/3.5.5/USAGE.md) for more.
 
 ### Token Binding
 If want to use [Token Binding](https://approov.io/docs/latest/approov-usage-documentation/#token-binding) then set the header holding the value to be used for binding as follows:
@@ -80,14 +95,6 @@ ApproovService.SetBindingHeader("Authorization");
 
 In this case it means that the value of `Authorization` holds the token value to be bound. This only needs to be called once. On subsequent requests the value of the specified header is read and its value set as the token binding value. Note that you should select a header whose value does not typically change from request to request, as each change requires a new Approov token to be fetched.
 
-### Prefetching
-If you wish to reduce the latency associated with fetching the first Approov token, then make this call immediately after initializing `ApproovService`:
-
-```C#
-ApproovService.Prefetch()
-```
-
-This initiates the process of fetching an Approov token as a background task, so that a cached token is available immediately when subsequently needed, or at least the fetch time is reduced. Note that there is no point in performing a prefetch if you are using token binding.
 
 ### Prechecking
 You may wish to do an early check in your app to present a warning to the user if it is not going to be able to obtain valid Approov tokens because it fails the attestation process. Here is an example of calling the appropriate method in `ApproovService`:
