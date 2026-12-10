@@ -20,6 +20,8 @@ public static class MauiProgram
 #if DEBUG
 		builder.Logging.AddDebug();
 #endif
+		// Results of the Shapes requests are shown on the main thread
+		ShapesApp.Shapes.ShapesRequest.Shared.Post = MainThread.BeginInvokeOnMainThread;
 
 		return builder.Build();
 	}

@@ -1,11 +1,11 @@
-﻿using Newtonsoft.Json;
+﻿using ShapesApp.Shapes;
 /* COMMENT out the line to use Approov SDK */
 using System.Net.Http;
 /* UNCOMMENT the lines bellow to use Approov SDK */
 //using Approov;
 namespace ShapesApp;
 
-public partial class MainPage : ContentPage
+public partial class MainPage : ContentPage, ShapesRequest.IReceiver
 {
     /* The endpoint version being used: v1 unprotected and v3 for Approov API protection */
     static string endpointVersion = "v1";
@@ -33,78 +33,42 @@ public partial class MainPage : ContentPage
         // Add substitution header: Uncomment if using SECRETS-PROTECTION
         //ApproovService.AddSubstitutionHeader("Api-Key", null);
         httpClient.DefaultRequestHeaders.Add("Api-Key", shapes_api_key);
-        httpClient.DefaultRequestHeaders.Add("X-Approov-Quickstart", quickstartID);
-
+        endpoints = new ShapesEndpoints(httpClient, helloURL, shapesURL, quickstartID);
     }
 
-    private async void OnHelloButtonClicked(object sender, EventArgs e)
+    // The request logic is in Shapes/ShapesRequest.cs. It sends X-Approov-Quickstart on every request.
+    ShapesEndpoints endpoints;
+
+    protected override void OnAppearing()
     {
-        Console.WriteLine("HelloButton clicked!");
-        HttpResponseMessage response;
-        try
-        {
-            response = await httpClient.GetAsync(helloURL).ConfigureAwait(false);
-            if (response.IsSuccessStatusCode)
-            {
-                // /hello answers plain text
-                var text = await response.Content.ReadAsStringAsync();
-                // Set status image
-                Application.Current.MainPage.Dispatcher.Dispatch(() => logoImage.Source = "hello.png");
-                // Set status label
-                Application.Current.MainPage.Dispatcher.Dispatch(() => textMessage.Text = text.Trim());
-            }
-            else
-            {
-                // Set status image
-                Application.Current.MainPage.Dispatcher.Dispatch(() => logoImage.Source = "confused.png");
-                // Set status label
-                Application.Current.MainPage.Dispatcher.Dispatch(() => textMessage.Text = "Error getting Hello from Shapes server");
-            }
-        }
-        catch (Exception ex)
-        {
-            // Set status image
-            Application.Current.MainPage.Dispatcher.Dispatch(() => logoImage.Source = "confused.png");
-            // Set status label
-            Application.Current.MainPage.Dispatcher.Dispatch(() => textMessage.Text = "Exception getting Hello from Shapes server");
-        }
+        base.OnAppearing();
+        ShapesRequest.Shared.Attach(this);
     }
 
-    private async void OnShapeButtonClicked(System.Object sender, System.EventArgs e)
+    protected override void OnDisappearing()
     {
-        Console.WriteLine("ShapeButton clicked!");
-        HttpResponseMessage response;
-        try
-        {
-            response = await httpClient.GetAsync(shapesURL).ConfigureAwait(false);
-            if (response.IsSuccessStatusCode)
-            {
-                var cont = await response.Content.ReadAsStringAsync();
-                var values = JsonConvert.DeserializeObject<Dictionary<string, string>>(cont);
-                if (values.ContainsKey("shape"))
-                {
-                    string shapeImageName = values["shape"].ToLower() + ".png";
-                    // Set status image
-                    Application.Current.MainPage.Dispatcher.Dispatch(() => logoImage.Source = shapeImageName);
-                    // Set status label
-                    Application.Current.MainPage.Dispatcher.Dispatch(() => textMessage.Text = response.StatusCode.ToString());
-                }
-            }
-            else
-            {
-                // Set status image
-                Application.Current.MainPage.Dispatcher.Dispatch(() => logoImage.Source = "confused.png");
-                // Set status label
-                Application.Current.MainPage.Dispatcher.Dispatch(() => textMessage.Text = "Error getting Shape: " + response.StatusCode.ToString());
-            }
-        }
-        catch (Exception ex)
-        {
-            // Set status image
-            Application.Current.MainPage.Dispatcher.Dispatch(() => logoImage.Source = "confused.png");
-            // Set status label
-            Application.Current.MainPage.Dispatcher.Dispatch(() => textMessage.Text = "Exception getting Shape: " + ex.Message);
-        }
+        ShapesRequest.Shared.Detach(this);
+        base.OnDisappearing();
     }
 
+    private void OnHelloButtonClicked(object sender, EventArgs e) => ShapesRequest.Shared.Start(endpoints, hello: true);
+
+    private void OnShapeButtonClicked(object sender, EventArgs e) => ShapesRequest.Shared.Start(endpoints, hello: false);
+
+    void ShapesRequest.IReceiver.Loading(bool hello) => textMessage.Text = "Calling " + Outcome.PathOf(hello ? helloURL : shapesURL) + "…";
+
+    void ShapesRequest.IReceiver.Show(Outcome outcome, bool animate)
+    {
+        logoImage.Source = outcome.Graphic switch
+        {
+            Graphic.Hello => "hello.png",
+            Graphic.Circle => "circle.png",
+            Graphic.Square => "square.png",
+            Graphic.Triangle => "triangle.png",
+            Graphic.Rectangle => "rectangle.png",
+            _ => "confused.png",
+        };
+        textMessage.Text = string.Join("\n", new[] { outcome.Pill + " " + outcome.Title, outcome.Body, outcome.Hint }
+            .Where(line => !string.IsNullOrEmpty(line)));
+    }
 }
