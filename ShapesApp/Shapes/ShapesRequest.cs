@@ -1,3 +1,5 @@
+#nullable enable
+
 namespace ShapesApp.Shapes;
 
 /// <summary>Where the app sends its two requests. MainPage builds it from the tutorial lines.</summary>

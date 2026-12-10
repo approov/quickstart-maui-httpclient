@@ -12,6 +12,7 @@
   <ItemGroup>
     <Compile Include="../ShapesApp/Shapes/Outcome.cs" Link="App/Outcome.cs" />
     <Compile Include="../ShapesApp/Shapes/ShapesRequest.cs" Link="App/ShapesRequest.cs" />
+    <Compile Include="../ShapesApp/Shapes/Protection.cs" Link="App/Protection.cs" />
   </ItemGroup>
 
   <ItemGroup>

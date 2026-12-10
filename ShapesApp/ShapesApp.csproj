@@ -51,9 +51,6 @@
 		<!-- Splash Screen -->
 		<MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#512BD4" BaseSize="128,128" />
 
-		<!-- Images -->
-		<MauiFont Include="Resources\Fonts\*" />
-
 		<!-- Raw Assets (also remove the "Resources\Raw" prefix) -->
 		<MauiAsset Include="Resources\Raw\**" LogicalName="%(RecursiveDir)%(Filename)%(Extension)" />
 	</ItemGroup>
@@ -63,15 +60,6 @@
 		<PackageReference Include="CommunityToolkit.Maui" Version="4.0.0" />
 	</ItemGroup>
 
-	<ItemGroup>
-	  <MauiImage Include="Resources\Images\approov.png" />
-	  <MauiImage Include="Resources\Images\circle.png" />
-	  <MauiImage Include="Resources\Images\confused.png" />
-	  <MauiImage Include="Resources\Images\hello.png" />
-	  <MauiImage Include="Resources\Images\rectangle.png" />
-	  <MauiImage Include="Resources\Images\square.png" />
-	  <MauiImage Include="Resources\Images\triangle.png" />
-	</ItemGroup>
 	<ItemGroup>
 	  <None Remove="CommunityToolkit.Maui" />
 	</ItemGroup>

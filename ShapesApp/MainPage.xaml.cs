@@ -5,7 +5,7 @@ using System.Net.Http;
 //using Approov;
 namespace ShapesApp;
 
-public partial class MainPage : ContentPage, ShapesRequest.IReceiver
+public partial class MainPage : ContentPage
 {
     /* The endpoint version being used: v1 unprotected and v3 for Approov API protection */
     static string endpointVersion = "v1";
@@ -33,42 +33,7 @@ public partial class MainPage : ContentPage, ShapesRequest.IReceiver
         // Add substitution header: Uncomment if using SECRETS-PROTECTION
         //ApproovService.AddSubstitutionHeader("Api-Key", null);
         httpClient.DefaultRequestHeaders.Add("Api-Key", shapes_api_key);
-        endpoints = new ShapesEndpoints(httpClient, helloURL, shapesURL, quickstartID);
-    }
-
-    // The request logic is in Shapes/ShapesRequest.cs. It sends X-Approov-Quickstart on every request.
-    ShapesEndpoints endpoints;
-
-    protected override void OnAppearing()
-    {
-        base.OnAppearing();
-        ShapesRequest.Shared.Attach(this);
-    }
-
-    protected override void OnDisappearing()
-    {
-        ShapesRequest.Shared.Detach(this);
-        base.OnDisappearing();
-    }
-
-    private void OnHelloButtonClicked(object sender, EventArgs e) => ShapesRequest.Shared.Start(endpoints, hello: true);
-
-    private void OnShapeButtonClicked(object sender, EventArgs e) => ShapesRequest.Shared.Start(endpoints, hello: false);
-
-    void ShapesRequest.IReceiver.Loading(bool hello) => textMessage.Text = "Calling " + Outcome.PathOf(hello ? helloURL : shapesURL) + "…";
-
-    void ShapesRequest.IReceiver.Show(Outcome outcome, bool animate)
-    {
-        logoImage.Source = outcome.Graphic switch
-        {
-            Graphic.Hello => "hello.png",
-            Graphic.Circle => "circle.png",
-            Graphic.Square => "square.png",
-            Graphic.Triangle => "triangle.png",
-            Graphic.Rectangle => "rectangle.png",
-            _ => "confused.png",
-        };
-        textMessage.Text = string.Join("\n", new[] { outcome.Pill + " " + outcome.Title, outcome.Body, outcome.Hint }
-            .Where(line => !string.IsNullOrEmpty(line)));
+        // The screen and the request code are in the Shapes folder
+        shapesView.Endpoints = new ShapesEndpoints(httpClient, helloURL, shapesURL, quickstartID);
     }
 }
