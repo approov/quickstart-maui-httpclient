@@ -29,8 +29,7 @@ public sealed class Outcome
         "A proxy such as Charles or mitmproxy is intercepting the traffic, or the API's certificate changed. " +
         "Turn the proxy off and try again.";
     const string HintSetup =
-        "Check the Approov setup steps in this quickstart's README: the config string, and that the SDK starts " +
-        "before the first request.";
+        "Check step 4 of the tutorial: the config string, and that Approov is initialized before the first request.";
 
     public Graphic Graphic { get; init; }
     public string Pill { get; init; } = "";

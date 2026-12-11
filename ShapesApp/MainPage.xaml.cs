@@ -1,39 +1,33 @@
 ﻿using ShapesApp.Shapes;
-/* COMMENT out the line to use Approov SDK */
-using System.Net.Http;
-/* UNCOMMENT the line below to use Approov SDK */
+// *** STEP 6: UNCOMMENT THE LINE BELOW TO SEND REQUESTS THROUGH APPROOV ***
 //using Approov;
+
 namespace ShapesApp;
 
 public partial class MainPage : ContentPage
 {
-    /* The endpoint version being used: v1 unprotected, v3 for Approov API protection and v5 for Approov API protection with message signing */
+    // The endpoint version: v1 checks the API key, v3 also the Approov token, v5 also the message signature.
+    // STEP 7: change v1 to v3. STEP 8: change v3 to v5. STEP 9: change back to v1.
     static string endpointVersion = "v1";
-    /* The Shapes URL */
+    // The Shapes URL
     string shapesURL = "https://shapes.approov.io/" + endpointVersion + "/shapes/";
-    /* The Hello URL */
+    // The Hello URL
     string helloURL = "https://shapes.approov.io/hello";
-    /* Sent on every request so the Shapes API can count each quickstart */
+    // Sent on every request so the Shapes API can count each quickstart
     const string quickstartID = "quickstart-maui-httpclient";
-    /* The secret key: REPLACE with shapes_api_key_placeholder if using SECRETS-PROTECTION */
+    // STEP 9: replace the API key with shapes_api_key_placeholder
     string shapes_api_key = "yXClypapWNHIifHUWmBIyPFAm";
-    /* COMMENT this line if using Approov */
     private static HttpClient httpClient;
-    /* UNCOMMENT this line if using Approov */
-    //private static ApproovHttpClient httpClient;
 
     public MainPage()
     {
         InitializeComponent();
-        /* COMMENT out the line to use Approov SDK */
+        // *** STEP 6: COMMENT OUT THE LINE BELOW ***
         httpClient = new HttpClient();
-        /* UNCOMMENT the lines below to use Approov SDK */
-        //ApproovService.Initialize("<enter-your-config-string-here>");
+
+        // *** STEP 6: UNCOMMENT THE LINE BELOW TO SEND REQUESTS THROUGH APPROOV ***
         //httpClient = new ApproovHttpClient();
-        // The service layer signs each request by default (checked by v5). UNCOMMENT to turn message signing off
-        //ApproovService.SetServiceMutator(ApproovServiceMutatorDefault.Shared);
-        // Add substitution header: Uncomment if using SECRETS-PROTECTION
-        //ApproovService.AddSubstitutionHeader("Api-Key", null);
+
         httpClient.DefaultRequestHeaders.Add("Api-Key", shapes_api_key);
         // The screen and the request code are in the Shapes folder
         shapesView.Endpoints = new ShapesEndpoints(httpClient, helloURL, shapesURL, quickstartID);
