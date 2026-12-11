@@ -14,6 +14,11 @@ public static class MauiProgram
 		// *** STEP 4: UNCOMMENT THE LINE BELOW AND ADD YOUR CONFIG STRING ***
 		//ApproovService.Initialize("<enter-your-config-string-here>");
 
+#if DEBUG
+		// *** STEP 5: UNCOMMENT THE LINE BELOW AND ADD YOUR DEV KEY ***
+		//ApproovService.SetDevKey("<enter-your-dev-key-here>");
+#endif
+
 		// *** STEP 9: UNCOMMENT THE LINE BELOW TO PROTECT THE API KEY ***
 		//ApproovService.AddSubstitutionHeader("Api-Key", null);
 
