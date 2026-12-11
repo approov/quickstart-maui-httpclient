@@ -86,7 +86,13 @@ The meter at the top shows what the API checks. Right now it checks only an API 
     xcrun simctl launch booted com.companyname.shapesapp
     ```
 
-* **On an iPhone,** set `ApplicationId` in `ShapesApp/ShapesApp.csproj` to an ID of your own. Apple rejects the default one.
+* **On an iPhone,** set `ApplicationId` in `ShapesApp/ShapesApp.csproj` to an ID of your own. Apple rejects the default one. Then run:
+
+    ```sh
+    dotnet build -t:Run -f net9.0-ios -p:RuntimeIdentifier=ios-arm64 -p:_DeviceName=<UDID>
+    ```
+
+    Without `RuntimeIdentifier`, the project builds a simulator app even with an iPhone plugged in. This needs an Apple development certificate and a provisioning profile for your ID. See Microsoft's [Launch the app on a device](https://learn.microsoft.com/en-us/dotnet/maui/ios/cli#launch-the-app-on-a-device).
 </details>
 
 ## Set up Approov
