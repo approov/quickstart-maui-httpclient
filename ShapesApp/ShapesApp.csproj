@@ -11,7 +11,7 @@
 		<ImplicitUsings>enable</ImplicitUsings>
 
 		<!-- Display name -->
-		<ApplicationTitle>ShapesApp</ApplicationTitle>
+		<ApplicationTitle>Shapes</ApplicationTitle>
 
 		<!-- App Identifier -->
 		<ApplicationId>com.companyname.shapesapp</ApplicationId>
@@ -22,7 +22,7 @@
 		<ApplicationVersion>1</ApplicationVersion>
 
     <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">15.0</SupportedOSPlatformVersion>
-    <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">21.0</SupportedOSPlatformVersion>
+    <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">23.0</SupportedOSPlatformVersion>
 	</PropertyGroup>
 
 
@@ -30,29 +30,21 @@
     <MtouchLink>SdkOnly</MtouchLink>
     <MtouchUseLlvm>True</MtouchUseLlvm>
   </PropertyGroup>
-  <!--   THE APPROOV SDK NATIVE BINDINGS PROJECTS ARE NOT INCLUDED IN THIS EXAMPLE PROJECT.
-  <ItemGroup>
-    <ProjectReference Include ="..\..\Android.MAUI\Android.MAUI\Android.MAUI.csproj" Condition="'$(TargetFramework)' == 'net9.0-android'" />
-    <ProjectReference Include ="..\..\iOS.MAUI\iOS.MAUI\iOS.MAUI.csproj"  Condition="'$(TargetFramework)' == 'net9.0-ios'" />
-  </ItemGroup>
-  -->
-  <!-- CHANGE THIS TO TRUE TO LINK WITH NATIVE IOS FRAMEWORK  -->
-  <PropertyGroup>
-    <IncludeMtouchExtraArgs>false</IncludeMtouchExtraArgs>
+  <PropertyGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">
+    <!-- Keychain access for the Approov installation key, needed for message signing (v5) on the simulator -->
+    <CodesignEntitlements>Platforms/iOS/Entitlements.plist</CodesignEntitlements>
   </PropertyGroup>
-  <PropertyGroup>
-    <MtouchExtraArgs Condition="'$(IncludeMtouchExtraArgs)' == 'true'">--gcc_flags "-framework Approov"</MtouchExtraArgs>
-  </PropertyGroup>
+  <!-- The Approov service layer, approov-service-net-httpclient 3.5.5, cloned next to this repository
+       with the Approov SDK in its libs folders. See step 2 of the tutorial in README.md. -->
+  <!-- *** STEP 2: UNCOMMENT THE LINES BELOW TO ADD APPROOV *** -->
+  <!--<ItemGroup>
+    <ProjectReference Include="..\..\approov-service-net-httpclient\ApproovService.MAUI\ApproovService.MAUI.csproj" />
+  </ItemGroup>-->
   
 	<ItemGroup>
-		<!-- App Icon -->
-		<MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appiconfg.svg" Color="#512BD4" />
-
-		<!-- Splash Screen -->
-		<MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#512BD4" BaseSize="128,128" />
-
-		<!-- Images -->
-		<MauiFont Include="Resources\Fonts\*" />
+		<!-- App Icon: the Shapes icon from the design. The launch screens are plain canvas colour:
+		     Platforms/iOS/LaunchScreen.storyboard and maui_splash_color in Platforms/Android/Resources. -->
+		<MauiIcon Include="Resources/AppIcon/appicon.svg" ForegroundFile="Resources/AppIcon/appiconfg.png" Color="#16161A" />
 
 		<!-- Raw Assets (also remove the "Resources\Raw" prefix) -->
 		<MauiAsset Include="Resources\Raw\**" LogicalName="%(RecursiveDir)%(Filename)%(Extension)" />
@@ -60,21 +52,10 @@
 
 	<ItemGroup>
 		<PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="7.0.0" />
-		<PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
 		<PackageReference Include="CommunityToolkit.Maui" Version="4.0.0" />
 	</ItemGroup>
 
 	<ItemGroup>
-	  <MauiImage Include="Resources\Images\approov.png" />
-	  <MauiImage Include="Resources\Images\circle.png" />
-	  <MauiImage Include="Resources\Images\confused.png" />
-	  <MauiImage Include="Resources\Images\hello.png" />
-	  <MauiImage Include="Resources\Images\rectangle.png" />
-	  <MauiImage Include="Resources\Images\square.png" />
-	  <MauiImage Include="Resources\Images\triangle.png" />
-	</ItemGroup>
-	<ItemGroup>
-	  <None Remove="Newtonsoft.Json" />
 	  <None Remove="CommunityToolkit.Maui" />
 	</ItemGroup>
 </Project>

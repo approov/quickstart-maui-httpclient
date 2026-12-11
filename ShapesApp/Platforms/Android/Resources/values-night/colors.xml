@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="colorPrimary">#F1EFE9</color>
+    <color name="colorPrimaryDark">#111114</color>
+    <color name="colorAccent">#6E9BFF</color>
+    <!-- Launch screen: the canvas colour -->
+    <color name="maui_splash_color">#111114</color>
+</resources>
