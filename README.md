@@ -271,7 +271,7 @@ In `MainPage.xaml.cs`, change `v1` to `v3` in `endpointVersion`:
     static string endpointVersion = "v3";
 ```
 
-Stop the app, run it again with `dotnet build -t:Run`, and tap **Get shape**. You should see:
+Stop the app. From the `ShapesApp` folder, run it again with `dotnet build -t:Run -f net9.0-android` (or `-f net9.0-ios`), and tap **Get shape**. You should see:
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="readme-images/meter-v3-dark.svg">
@@ -303,7 +303,7 @@ The package already signs each request that carries a token, so there is no code
 
 2. In `MainPage.xaml.cs`, change `v3` to `v5` in `endpointVersion`.
 
-Run the app again and tap **Get shape**. You should see:
+Run the app again, with the command from step 7, and tap **Get shape**. You should see:
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="readme-images/meter-v5-dark.svg">
@@ -350,7 +350,7 @@ Use this when you can't change the API, for example when a third party runs it. 
 
 3. In `MauiProgram.cs`, uncomment the `STEP 9` line.
 
-Run the app again and tap **Get shape**. You get a shape, **but the key is no longer in the app.** The app sends the placeholder, and the package swaps in the secure string just before the request leaves, only on a device that passed Approov's checks.
+Run the app again, with the command from step 7, and tap **Get shape**. You get a shape, **but the key is no longer in the app.** The app sends the placeholder, and the package swaps in the secure string just before the request leaves, only on a device that passed Approov's checks.
 
 <details>
 <summary>More about secure strings</summary>
