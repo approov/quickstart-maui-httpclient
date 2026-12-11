@@ -1,6 +1,6 @@
 ﻿using CommunityToolkit.Maui;
 using Microsoft.Extensions.Logging;
-/* UNCOMMENT the line below to use Approov SDK */
+// *** STEP 4: UNCOMMENT THE LINE BELOW TO ADD APPROOV ***
 //using Approov;
 
 namespace ShapesApp;
@@ -11,9 +11,10 @@ public static class MauiProgram
 	{
 		// Approov starts here, once, before the first request. Initialize resets the Approov settings,
 		// so the other ApproovService lines come after it.
-		/* UNCOMMENT the line below to use Approov SDK */
+		// *** STEP 4: UNCOMMENT THE LINE BELOW AND ADD YOUR CONFIG STRING ***
 		//ApproovService.Initialize("<enter-your-config-string-here>");
-		// Add substitution header: Uncomment if using SECRETS-PROTECTION
+
+		// *** STEP 9: UNCOMMENT THE LINE BELOW TO PROTECT THE API KEY ***
 		//ApproovService.AddSubstitutionHeader("Api-Key", null);
 
 		var builder = MauiApp.CreateBuilder();

@@ -34,12 +34,12 @@
     <!-- Keychain access for the Approov installation key, needed for message signing (v5) on the simulator -->
     <CodesignEntitlements>Platforms/iOS/Entitlements.plist</CodesignEntitlements>
   </PropertyGroup>
-  <!-- UNCOMMENT to use the Approov service layer, approov-service-net-httpclient 3.5.5, cloned next to
-       this repository with the Approov SDK in its libs folders. See SHAPES-EXAMPLE.md.
-  <ItemGroup>
+  <!-- The Approov service layer, approov-service-net-httpclient 3.5.5, cloned next to this repository
+       with the Approov SDK in its libs folders. See step 2 of the tutorial in README.md. -->
+  <!-- *** STEP 2: UNCOMMENT THE LINES BELOW TO ADD APPROOV *** -->
+  <!--<ItemGroup>
     <ProjectReference Include="..\..\approov-service-net-httpclient\ApproovService.MAUI\ApproovService.MAUI.csproj" />
-  </ItemGroup>
-  -->
+  </ItemGroup>-->
   
 	<ItemGroup>
 		<!-- App Icon: the Shapes icon from the design. The launch screens are plain canvas colour:

@@ -209,7 +209,7 @@ public class OutcomeTests
         var outcome = Outcome.FromFailure(new HttpRequestException("wrapped", new PermanentException("fetchToken: BAD_URL")));
         Assert.Equal("Approov isn't set up correctly", outcome.Title);
         Assert.Equal("fetchToken: BAD_URL", outcome.Body);
-        Assert.StartsWith("Check the Approov setup steps", outcome.Hint);
+        Assert.StartsWith("Check step 4 of the tutorial", outcome.Hint);
     }
 
     [Fact]
