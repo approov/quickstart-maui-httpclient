@@ -121,6 +121,7 @@ The package has no NuGet release yet, so you build it from its source, together 
 2. Get the Approov SDK for Android and iOS from your account. Run this in the `approov-service-net-httpclient` folder, so the files land where the package looks for them:
 
     ```sh
+    cd approov-service-net-httpclient
     approov sdk -getLibrary libs/approov.aar
     approov sdk -getLibrary iOS.Binding/libs/Approov.xcframework
     ```
