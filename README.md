@@ -384,6 +384,8 @@ If the app stops at launch after step 4, `Initialize` did not accept the config 
     adb logcat -s Approov DOTNET
     ```
 
+    On the iOS simulator, start the app with `xcrun simctl launch --console-pty booted com.companyname.shapesapp` to see the log in the terminal.
+
 * See your account's results with `approov metrics`. They show up within a minute.
 * If your device fails your security policy, for example because it is rooted, force the device that fetched a token most recently to pass:
 
