@@ -27,13 +27,10 @@ public partial class MainPage : ContentPage
         InitializeComponent();
         /* COMMENT out the line to use Approov SDK */
         httpClient = new HttpClient();
-        /* UNCOMMENT the lines below to use Approov SDK */
-        //ApproovService.Initialize("<enter-your-config-string-here>");
+        /* UNCOMMENT the line below to use Approov SDK (ApproovService starts in MauiProgram.cs) */
         //httpClient = new ApproovHttpClient();
         // The service layer signs each request by default (checked by v5). UNCOMMENT to turn message signing off
         //ApproovService.SetServiceMutator(ApproovServiceMutatorDefault.Shared);
-        // Add substitution header: Uncomment if using SECRETS-PROTECTION
-        //ApproovService.AddSubstitutionHeader("Api-Key", null);
         httpClient.DefaultRequestHeaders.Add("Api-Key", shapes_api_key);
         // The screen and the request code are in the Shapes folder
         shapesView.Endpoints = new ShapesEndpoints(httpClient, helloURL, shapesURL, quickstartID);
