@@ -105,7 +105,7 @@ The meter at the top shows what the API checks. Right now it checks only an API 
 
 The package has no NuGet release yet, so you build it from its source, together with the app.
 
-1. Clone the package next to this repo, at version 3.5.5:
+1. From the folder that holds `quickstart-maui-httpclient`, clone the package at version 3.5.5:
 
     ```sh
     git clone --branch 3.5.5 https://github.com/approov/approov-service-net-httpclient.git
