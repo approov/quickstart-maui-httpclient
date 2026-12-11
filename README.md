@@ -77,7 +77,15 @@ The meter at the top shows what the API checks. Right now it checks only an API 
 <details>
 <summary>If it does not build or run</summary>
 
-* **Xcode is newer than the iOS workload.** The .NET 9 iOS workload asks for one Xcode version. To build with a newer Xcode, add `-p:ValidateXcodeVersion=false` to the `dotnet build` command.
+* **Pick the simulator** with `-p:_DeviceName=:v2:udid=<UDID>`. `xcrun simctl list devices` shows the UDIDs.
+* **Xcode is newer than the iOS workload.** The .NET 9 iOS workload asks for one Xcode version, for example Xcode 16.4. To build with a newer Xcode, add `-p:ValidateXcodeVersion=false`. If `-t:Run` then can't start the simulator, build without it, and install and start the app yourself:
+
+    ```sh
+    dotnet build -f net9.0-ios -p:ValidateXcodeVersion=false
+    xcrun simctl install booted "$(find bin/Debug/net9.0-ios -name ShapesApp.app -type d | head -1)"
+    xcrun simctl launch booted com.companyname.shapesapp
+    ```
+
 * **On an iPhone,** set `ApplicationId` in `ShapesApp/ShapesApp.csproj` to an ID of your own. Apple rejects the default one.
 </details>
 
@@ -364,7 +372,7 @@ The card under the shape says what went wrong. Tap the copy button to copy the r
 | Not sent, with an ARC | Approov stopped the request. Send the ARC to support, or [decode it](https://docs.approov.io/app-integration/frontend/attestation/#decoding-an-attestation-response-code). |
 | Not sent, pinning check | A proxy such as Charles or mitmproxy is intercepting traffic. Turn it off. |
 
-If the app stops at launch after step 4, `Initialize` did not accept the config string. Copy the config string again.
+If the app stops at launch after step 4, `Initialize` did not accept the config string. The log shows an `InitializationFailureException`. Copy the config string again.
 
 <details>
 <summary>Still stuck</summary>
